@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraftAI — AI Document Creation Workspace</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- =========================================================
+       VIEW 1: LANDING / APPLICATION OVERVIEW PAGE
+       ========================================================= -->
+  <div id="landingPage" class="landing-page">
+    <header class="landing-nav">
+      <div class="landing-nav-inner">
+        <div class="brand-row">
+          <div class="brand-icon-box" aria-hidden="true">
+            <!-- CraftAI Symbol: Document + Craft Spark -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.8 7.6L21 8.5L16.5 12.9L17.6 19L12 16.1L6.4 19L7.5 12.9L3 8.5L9.2 7.6L12 2Z" />
+            </svg>
+          </div>
+          <span class="brand-name">CraftAI</span>
+        </div>
+
+        <div class="landing-nav-actions">
+          <a href="#features" class="nav-link-muted">Formats</a>
+          <a href="#howItWorks" class="nav-link-muted">How It Works</a>
+          <button id="navAuthBtn" class="btn-outline-sm" type="button">Sign In</button>
+          <button id="navGetStartedBtn" class="btn-primary-sm" type="button">
+            Get Started →
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="landing-main">
+      <section class="hero-section">
+        <div class="hero-pill">
+          <span class="hero-pill-dot"></span>
+          CraftAI · Powered by LangChain &amp; DeepSeek Chat
+        </div>
+        <h1>Craft real, downloadable documents from plain English.</h1>
+        <p class="hero-subtitle">
+          CraftAI turns your natural-language ideas into polished PowerPoint presentations,
+          multi-page PDF reports, editable Word proposals, and structured Excel workbooks—ready
+          to download in one click.
+        </p>
+
+        <div class="hero-cta-group">
+          <button id="heroGetStartedBtn" class="btn-primary-lg" type="button">
+            ✦ Get Started →
+          </button>
+          <a href="#features" class="btn-secondary-lg">Explore Formats</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <strong>4 Formats</strong>
+            <span>PPTX, PDF, DOCX, XLSX</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <strong>Firebase Auth</strong>
+            <span>Google &amp; Email Sign-In</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <strong>Real Files</strong>
+            <span>Generated &amp; verified by AI</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="landing-section">
+        <div class="section-heading">
+          <h2>What You Can Craft</h2>
+          <p>Select a format explicitly or let CraftAI automatically choose the best tool.</p>
+        </div>
+
+        <div class="landing-cards-grid">
+          <div class="landing-feature-card">
+            <div class="fmt-icon fmt-pptx">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+            </div>
+            <h3>PowerPoint (.pptx)</h3>
+            <p>Multi-slide presentations with titles, paragraphs, bullet lists, and optional code blocks.</p>
+          </div>
+
+          <div class="landing-feature-card">
+            <div class="fmt-icon fmt-pdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="13" y2="17" />
+              </svg>
+            </div>
+            <h3>PDF Document (.pdf)</h3>
+            <p>Formatted reports with structured sections, margins, page breaks, and page numbering.</p>
+          </div>
+
+          <div class="landing-feature-card">
+            <div class="fmt-icon fmt-docx">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="12" x2="16" y2="12" />
+                <line x1="8" y1="16" x2="16" y2="16" />
+              </svg>
+            </div>
+            <h3>Word Document (.docx)</h3>
+            <p>Editable Word documents with styled headings, clean typography, bullets, and numbered lists.</p>
+          </div>
+
+          <div class="landing-feature-card">
+            <div class="fmt-icon fmt-xlsx">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <line x1="3" y1="9" x2="21" y2="9" />
+                <line x1="3" y1="15" x2="21" y2="15" />
+                <line x1="9" y1="3" x2="9" y2="21" />
+              </svg>
+            </div>
+            <h3>Excel Spreadsheet (.xlsx)</h3>
+            <p>Real XLSX workbooks with styled headers, filters, freeze panes, and auto-fitted columns.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="howItWorks" class="landing-section">
+        <div class="section-heading">
+          <h2>How CraftAI Works</h2>
+          <p>Sign in securely and start generating documents in seconds.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">01</span>
+            <h3>Sign In with Google</h3>
+            <p>Click Get Started and authenticate securely via Firebase with Google or Email.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">02</span>
+            <h3>Describe Your Document</h3>
+            <p>Choose PowerPoint, PDF, Word, or Excel and type what you want CraftAI to create.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">03</span>
+            <h3>Download Real File</h3>
+            <p>CraftAI generates the structured file on the backend and gives you a direct download button.</p>
+          </div>
+        </div>
+
+        <div class="bottom-cta">
+          <button id="bottomGetStartedBtn" class="btn-primary-lg" type="button">
+            Launch CraftAI Workspace →
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       FIREBASE AUTHENTICATION MODAL (GOOGLE + EMAIL/PASSWORD)
+       ========================================================= -->
+  <div id="authModal" class="auth-modal hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div id="authBackdrop" class="auth-backdrop"></div>
+    <div class="auth-card">
+      <button id="closeAuthModalBtn" class="auth-close-btn" type="button" aria-label="Close sign in dialog">✕</button>
+
+      <div class="auth-brand">
+        <div class="brand-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L14.8 7.6L21 8.5L16.5 12.9L17.6 19L12 16.1L6.4 19L7.5 12.9L3 8.5L9.2 7.6L12 2Z" />
+          </svg>
+        </div>
+        <div>
+          <h2 id="authModalTitle">Welcome to CraftAI</h2>
+          <p id="authModalSubtitle">Sign in to access your AI document workspace</p>
+        </div>
+      </div>
+
+      <!-- Google Login Button -->
+      <button id="googleLoginBtn" class="btn-google" type="button">
+        <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z" />
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z" />
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z" />
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="auth-divider"><span>or continue with email</span></div>
+
+      <div class="auth-tabs">
+        <button id="tabSignIn" class="auth-tab active" type="button">Sign In</button>
+        <button id="tabSignUp" class="auth-tab" type="button">Create Account</button>
+      </div>
+
+      <form id="emailAuthForm" class="auth-form">
+        <div class="auth-field">
+          <label for="authEmail">Email address</label>
+          <input id="authEmail" type="email" required placeholder="you@example.com" autocomplete="email" />
+        </div>
+
+        <div class="auth-field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+
+        <div id="authErrorBox" class="auth-error hidden" role="alert"></div>
+
+        <button id="emailAuthSubmitBtn" class="btn-primary-full" type="submit">
+          Sign In to CraftAI
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VIEW 2: CRAFTAI DASHBOARD WORKSPACE
+       ========================================================= -->
+  <div id="dashboardApp" class="dashboard-shell hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="CraftAI workspace navigation">
+      <div class="sidebar-header">
+        <button id="brandHomeBtn" class="brand-row brand-btn" type="button" title="Back to Overview Page">
+          <div class="brand-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.8 7.6L21 8.5L16.5 12.9L17.6 19L12 16.1L6.4 19L7.5 12.9L3 8.5L9.2 7.6L12 2Z" />
+            </svg>
+          </div>
+          <span class="brand-name">CraftAI</span>
+        </button>
+
+        <button id="collapseSidebarBtn" class="icon-square-btn" type="button" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <line x1="9" y1="3" x2="9" y2="21" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" type="button" data-view="newDocument">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <line x1="12" y1="8" x2="12" y2="16" />
+            <line x1="8" y1="12" x2="16" y2="12" />
+          </svg>
+          <span>New Document</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="myDocuments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>My Documents</span>
+        </button>
+         <button class="nav-item active" type="button" data-view="newDocument">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <line x1="12" y1="8" x2="12" y2="16" />
+            <line x1="8" y1="12" x2="16" y2="12" />
+          </svg>
+          <span>New Document</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="createFromTemplate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <path d="M12 18v-6" />
+            <polyline points="9 15 12 12 15 15" />
+          </svg>
+          <span>Create from Template</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="myDocuments">
+        <button class="nav-item" type="button" data-view="recentFiles">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15 14" />
+          </svg>
+          <span>Recent Files</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .69.4 1.31 1.02 1.58H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>Settings</span>
+        </button>
+
+      </nav>
+
+      <!-- Authenticated User + Backend Status Footer -->
+      <div class="sidebar-bottom-stack">
+        <div class="user-profile-box">
+          <div class="user-avatar-wrap">
+            <img id="userAvatarImg" class="user-avatar-img hidden" alt="User avatar" />
+            <span id="userAvatarFallback" class="user-avatar-fallback">U</span>
+          </div>
+          <div class="user-meta">
+            <strong id="userDisplayName">Signed In</strong>
+            <small id="userEmailText">—</small>
+          </div>
+          <button id="signOutBtn" class="icon-square-btn" type="button" title="Sign out" aria-label="Sign out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <div id="connectionStatus" class="status-pill status-checking">
+            <span class="status-dot"></span>
+            <div class="status-copy">
+              <strong id="statusTitle">Checking backend...</strong>
+              <small id="statusDetail">http://127.0.0.1:8000</small>
+            </div>
+          </div>
+          <button id="refreshHealthBtn" class="icon-square-btn" type="button" title="Refresh backend status" aria-label="Refresh backend status">
+            ↻
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="dashboard-main">
+      <div class="mobile-topbar">
+        <button id="mobileMenuBtn" class="icon-square-btn" type="button" aria-label="Open menu">☰</button>
+        <span class="mobile-topbar-title">CraftAI</span>
+        <button id="mobileBackHomeBtn" class="btn-outline-xs" type="button">Overview</button>
+      </div>
+
+      <!-- TAB 1: NEW DOCUMENT -->
+<!-- TAB 1: NEW DOCUMENT -->
+      <section id="viewNewDocument" class="view-panel">
+        <div class="dash-container">
+          <header class="dash-header">
+            <h1>What would you like to create today?</h1>
+            <p>Turn your ideas into professional documents with CraftAI.</p>
+          </header>
+
+          <div class="format-cards-grid">
+            <button class="fmt-card selected" type="button" data-format="pptx">
+              <div class="fmt-card-icon fmt-pptx">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+              </div>
+              <h3>PowerPoint Presentation</h3>
+              <p>Create professional presentations.</p>
+              <span class="fmt-card-action">Selected ✓</span>
+            </button>
+
+            <button class="fmt-card" type="button" data-format="pdf">
+              <div class="fmt-card-icon fmt-pdf">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="8" y1="13" x2="16" y2="13" />
+                  <line x1="8" y1="17" x2="13" y2="17" />
+                </svg>
+              </div>
+              <h3>PDF Document</h3>
+              <p>Generate structured PDF documents.</p>
+              <span class="fmt-card-action">Create →</span>
+            </button>
+
+            <button class="fmt-card" type="button" data-format="docx">
+              <div class="fmt-card-icon fmt-docx">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="8" y1="12" x2="16" y2="12" />
+                  <line x1="8" y1="16" x2="16" y2="16" />
+                </svg>
+              </div>
+              <h3>Word Document</h3>
+              <p>Create editable Word documents.</p>
+              <span class="fmt-card-action">Create →</span>
+            </button>
+
+            <button class="fmt-card" type="button" data-format="xlsx">
+              <div class="fmt-card-icon fmt-xlsx">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <line x1="3" y1="9" x2="21" y2="9" />
+                  <line x1="3" y1="15" x2="21" y2="15" />
+                  <line x1="9" y1="3" x2="9" y2="21" />
+                </svg>
+              </div>
+              <h3>Excel Spreadsheet</h3>
+              <p>Generate organized spreadsheets.</p>
+              <span class="fmt-card-action">Create →</span>
+            </button>
+          </div>
+
+          <form id="generateForm" class="prompt-card">
+            <div class="prompt-card-top">
+              <div class="prompt-title-group">
+                <span class="prompt-label">Describe your document</span>
+                <span id="selectedFormatBadge" class="format-tag tag-pptx">PowerPoint (PPTX)</span>
+              </div>
+
+              <div class="format-select-group">
+                <label for="formatSelect">Format:</label>
+                <select id="formatSelect" class="format-select">
+                  <option value="pptx" selected>PowerPoint Presentation (.pptx)</option>
+                  <option value="pdf">PDF Document (.pdf)</option>
+                  <option value="docx">Word Document (.docx)</option>
+                  <option value="xlsx">Excel Spreadsheet (.xlsx)</option>
+                </select>
+              </div>
+            </div>
+
+            <textarea
+              id="promptInput"
+              rows="4"
+              placeholder="Describe the document you want to create..."
+              aria-label="Describe the document you want to create"
+            ></textarea>
+
+            <div class="prompt-card-bottom">
+              <div class="try-chips">
+                <span class="try-label">Try:</span>
+                <button
+                  class="try-chip"
+                  type="button"
+                  data-format="pptx"
+                  data-prompt="Create a 10-slide deck about Machine Learning covering introduction, types, algorithms, applications, and conclusion."
+                >
+                  Machine Learning deck
+                </button>
+                <button
+                  class="try-chip"
+                  type="button"
+                  data-format="pdf"
+                  data-prompt="Create a detailed report about Artificial Intelligence, including introduction, applications, advantages, disadvantages, and conclusion."
+                >
+                  Artificial Intelligence report
+                </button>
+                <button
+                  class="try-chip"
+                  type="button"
+                  data-format="xlsx"
+                  data-prompt="Create a monthly personal budget with income, expenses, savings, and total calculations using clearly labeled sample rows."
+                >
+                  Monthly personal budget
+                </button>
+              </div>
+
+              <button id="generateBtn" class="btn-generate" type="submit">
+                <span id="generateBtnText">✦ Generate Document</span>
+              </button>
+            </div>
+          </form>
+
+          <div id="generationResultArea" class="result-area hidden" aria-live="polite"></div>
+
+          <section class="recent-section">
+            <div class="recent-section-head">
+              <h2>Recent Documents</h2>
+              <button id="clearRecentBtn" class="btn-text-link" type="button">Clear history</button>
+            </div>
+            <div id="recentPreviewList" class="recent-cards-container"></div>
+          </section>
+        </div>
+      </section>
+      <!-- TAB 2: CREATE FROM TEMPLATE -->
+      <section id="viewCreateFromTemplate" class="view-panel hidden">
+        <div class="dash-container">
+          <header class="dash-header">
+            <h1>Create from Template</h1>
+            <p>Upload your existing PPTX, PDF, DOCX, or XLSX file and customize it while preserving structure and formatting.</p>
+          </header>
+
+          <!-- A. Upload Template -->
+          <div class="tpl-card">
+            <div class="tpl-card-head">
+              <h2>1. Upload Template</h2>
+              <span class="tpl-hint">Supported: PPTX, PDF, DOCX, XLSX (max 25 MB)</span>
+            </div>
+
+            <div id="tplDropzone" class="tpl-dropzone" tabindex="0" role="button" aria-label="Upload template file">
+              <input
+                id="tplFileInput"
+                type="file"
+                accept=".pptx,.pdf,.docx,.xlsx"
+                class="hidden"
+              />
+              <div class="tpl-drop-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+              </div>
+              <p class="tpl-drop-title">Drag &amp; drop your template file here</p>
+              <p class="tpl-drop-sub">or</p>
+              <button id="tplBrowseBtn" class="btn-outline-sm" type="button">Browse Files</button>
+            </div>
+
+            <!-- Uploaded File Info & Progress -->
+            <div id="tplUploadedBar" class="tpl-uploaded-bar hidden">
+              <div class="tpl-file-left">
+                <span id="tplFileExtBadge" class="format-tag tag-pptx">PPTX</span>
+                <div class="tpl-file-details">
+                  <strong id="tplFilenameText">template.pptx</strong>
+                  <small id="tplFilesizeText">0 KB</small>
+                </div>
+              </div>
+              <div class="tpl-file-actions">
+                <button id="tplReplaceBtn" class="btn-outline-xs" type="button">Replace</button>
+                <button id="tplRemoveBtn" class="btn-outline-xs btn-danger-xs" type="button">Remove</button>
+              </div>
+            </div>
+
+            <div id="tplUploadProgressWrap" class="tpl-progress-wrap hidden">
+              <div class="tpl-progress-label">
+                <span id="tplProgressText">Analyzing template...</span>
+                <span id="tplProgressPercent">0%</span>
+              </div>
+              <div class="tpl-progress-track">
+                <div id="tplProgressBar" class="tpl-progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. Template Preview -->
+          <div id="tplPreviewCard" class="tpl-card hidden">
+            <div class="tpl-card-head">
+              <h2>2. Template Preview</h2>
+              <span id="tplPreviewStatusBadge" class="status-badge-ok">✓ Structure Extracted</span>
+            </div>
+
+            <div id="tplMetaGrid" class="tpl-meta-grid"></div>
+
+            <div id="tplLimitationBanner" class="tpl-notice-banner hidden"></div>
+
+            <div class="tpl-structure-wrap">
+              <div class="tpl-structure-title">Detected Content &amp; Structure</div>
+              <div id="tplStructureList" class="tpl-structure-list"></div>
+            </div>
+          </div>
+
+          <!-- C. Describe Your Changes & D. Generate Updated Document -->
+          <form id="tplGenerateForm" class="prompt-card">
+            <div class="prompt-card-top">
+              <div class="prompt-title-group">
+                <span class="prompt-label">3. Describe Your Changes</span>
+                <span id="tplActiveFormatTag" class="format-tag tag-auto">No template uploaded</span>
+              </div>
+            </div>
+
+            <textarea
+              id="tplInstructionsInput"
+              rows="4"
+              placeholder="Describe what you want to change in your existing template..."
+              aria-label="Describe what you want to change in your existing template"
+            ></textarea>
+
+            <div class="prompt-card-bottom">
+              <div class="try-chips">
+                <span class="try-label">Examples:</span>
+                <button class="tpl-example-chip" type="button" data-text="Replace the title and introduction with our Q3 Digital Transformation strategy while preserving the existing design.">
+                  Update title &amp; intro
+                </button>
+                <button class="tpl-example-chip" type="button" data-text="Add a new slide summarizing key milestones and next steps at the end.">
+                  Add new slide
+                </button>
+                <button class="tpl-example-chip" type="button" data-text="Update the monthly expenses in the spreadsheet and add a new row for Software Subscriptions at 150 without changing formulas.">
+                  Update Excel data
+                </button>
+                <button class="tpl-example-chip" type="button" data-text="Update the header to 'Confidential - 2026' and replace outdated 2024 figures with 2026 targets.">
+                  Update header &amp; dates
+                </button>
+              </div>
+
+              <button id="tplGenerateBtn" class="btn-generate" type="submit" disabled>
+                <span id="tplGenerateBtnText">✦ Generate Updated Document</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Template Generation Result / Clarification / Error Area -->
+          <div id="tplResultArea" class="result-area hidden" aria-live="polite"></div>
+        </div>
+      </section>
+      <!-- TAB 2: MY DOCUMENTS -->
+      <section id="viewMyDocuments" class="view-panel hidden">
+        <div class="dash-container">
+          <header class="dash-header">
+            <h1>My Documents</h1>
+            <p>Browse and download all documents crafted under your account.</p>
+          </header>
+
+          <div class="filter-bar">
+            <button class="filter-pill active" type="button" data-filter="ALL">All</button>
+            <button class="filter-pill" type="button" data-filter="PPTX">PowerPoint (.pptx)</button>
+            <button class="filter-pill" type="button" data-filter="PDF">PDF (.pdf)</button>
+            <button class="filter-pill" type="button" data-filter="DOCX">Word (.docx)</button>
+            <button class="filter-pill" type="button" data-filter="XLSX">Excel (.xlsx)</button>
+          </div>
+
+          <div id="myDocumentsList" class="docs-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RECENT FILES -->
+      <section id="viewRecentFiles" class="view-panel hidden">
+        <div class="dash-container">
+          <header class="dash-header">
+            <h1>Recent Files</h1>
+            <p>Chronological log of your latest CraftAI generations.</p>
+          </header>
+          <div id="recentFilesFullList" class="recent-cards-container"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SETTINGS -->
+      <section id="viewSettings" class="view-panel hidden">
+        <div class="dash-container">
+          <header class="dash-header">
+            <h1>Settings</h1>
+            <p>Manage backend connection, Firebase session, and AI model status.</p>
+          </header>
+
+          <div class="settings-panel-card">
+            <div class="settings-field">
+              <label for="backendUrlInput">FastAPI Backend Base URL</label>
+              <div class="settings-row">
+                <input
+                  id="backendUrlInput"
+                  type="url"
+                  value="http://127.0.0.1:8000"
+                  placeholder="http://127.0.0.1:8000"
+                  spellcheck="false"
+                />
+                <button id="saveSettingsBtn" class="btn-primary-sm" type="button">Save &amp; Test</button>
+              </div>
+              <small>Default local server: http://127.0.0.1:8000</small>
+            </div>
+
+            <div class="settings-info-grid">
+              <div class="info-box">
+                <span>Connection Status</span>
+                <strong id="settingsHealthText">Checking...</strong>
+              </div>
+              <div class="info-box">
+                <span>AI Provider</span>
+                <strong id="settingsProviderText">OpenRouter</strong>
+              </div>
+              <div class="info-box">
+                <span>Default LLM Model</span>
+                <strong id="settingsModelText">deepseek/deepseek-chat</strong>
+              </div>
+              <div class="info-box">
+                <span>Signed-in Account</span>
+                <strong id="settingsAccountText">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

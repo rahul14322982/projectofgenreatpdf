@@ -1,0 +1,18 @@
+# Python virtual environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Environment variables and API keys
+.env
+.env.*
+
+# IDE files
+.idea/
+
+# Generated files
+document_ai_agent_backend/generated/
+
+# Python cache
+.pytest_cache/
