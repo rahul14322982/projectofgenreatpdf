@@ -28,14 +28,24 @@ const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
 // =========================================================
-// APP STATE & FORMAT DEFINITIONS
+// APP CONFIG & STATE (Connected to Render Backend)
 // =========================================================
+const BACKEND_URL = "https://projectofgenreatpdf.onrender.com";
+
 const STORAGE_KEYS = {
-  BACKEND_URL: "craftai_backend_url",
+  THEME: "craftai_theme",
+  DEFAULT_FORMAT: "craftai_default_format",
   HISTORY_PREFIX: "craftai_history_",
 };
 
-const DEFAULT_BACKEND_URL = "http://127.0.0.1:8000";
+// Remove any stale local backend URL from older builds
+try {
+  localStorage.removeItem("craftai_backend_url");
+  localStorage.removeItem("doc_ai_backend_url");
+} catch {
+  // ignore
+}
+
 const VALID_FORMATS = ["pptx", "pdf", "docx", "xlsx"];
 const MAX_TEMPLATE_BYTES = 25 * 1024 * 1024;
 
@@ -46,17 +56,19 @@ const FORMAT_META = {
   xlsx: { label: "XLSX", badge: "Excel (XLSX)", tagClass: "tag-xlsx", iconClass: "fmt-xlsx" },
 };
 
+const savedDefaultFormat = (localStorage.getItem(STORAGE_KEYS.DEFAULT_FORMAT) || "pptx").toLowerCase();
+
 const state = {
-  backendUrl: (localStorage.getItem(STORAGE_KEYS.BACKEND_URL) || DEFAULT_BACKEND_URL).replace(/\/+$/, ""),
+  theme: localStorage.getItem(STORAGE_KEYS.THEME) === "dark" ? "dark" : "light",
+  defaultFormat: VALID_FORMATS.includes(savedDefaultFormat) ? savedDefaultFormat : "pptx",
   currentUser: null,
   authMode: "signin",
   pendingDashboardRedirect: false,
-  selectedFormat: "pptx",
+  selectedFormat: VALID_FORMATS.includes(savedDefaultFormat) ? savedDefaultFormat : "pptx",
   activeView: "newDocument",
   activeFilter: "ALL",
   isGenerating: false,
   history: [],
-  // Template editing state
   templateFile: null,
   templateFormat: null,
   templateAnalysis: null,
@@ -108,7 +120,6 @@ const el = {
     settings: document.getElementById("viewSettings"),
   },
 
-  // New Document elements
   formatCards: document.querySelectorAll(".fmt-card"),
   selectedFormatBadge: document.getElementById("selectedFormatBadge"),
   formatSelect: document.getElementById("formatSelect"),
@@ -119,7 +130,6 @@ const el = {
   generateBtnText: document.getElementById("generateBtnText"),
   generationResultArea: document.getElementById("generationResultArea"),
 
-  // Create from Template elements
   tplDropzone: document.getElementById("tplDropzone"),
   tplFileInput: document.getElementById("tplFileInput"),
   tplBrowseBtn: document.getElementById("tplBrowseBtn"),
@@ -134,7 +144,6 @@ const el = {
   tplProgressPercent: document.getElementById("tplProgressPercent"),
   tplProgressBar: document.getElementById("tplProgressBar"),
   tplPreviewCard: document.getElementById("tplPreviewCard"),
-  tplPreviewStatusBadge: document.getElementById("tplPreviewStatusBadge"),
   tplMetaGrid: document.getElementById("tplMetaGrid"),
   tplLimitationBanner: document.getElementById("tplLimitationBanner"),
   tplStructureList: document.getElementById("tplStructureList"),
@@ -157,13 +166,32 @@ const el = {
   statusDetail: document.getElementById("statusDetail"),
   refreshHealthBtn: document.getElementById("refreshHealthBtn"),
 
-  backendUrlInput: document.getElementById("backendUrlInput"),
-  saveSettingsBtn: document.getElementById("saveSettingsBtn"),
+  // Clean Settings elements (Theme + Preferences + Account)
+  themeLightBtn: document.getElementById("themeLightBtn"),
+  themeDarkBtn: document.getElementById("themeDarkBtn"),
+  defaultFormatSelect: document.getElementById("defaultFormatSelect"),
+  settingsClearHistoryBtn: document.getElementById("settingsClearHistoryBtn"),
+  settingsSignOutBtn: document.getElementById("settingsSignOutBtn"),
   settingsHealthText: document.getElementById("settingsHealthText"),
-  settingsProviderText: document.getElementById("settingsProviderText"),
   settingsModelText: document.getElementById("settingsModelText"),
   settingsAccountText: document.getElementById("settingsAccountText"),
 };
+
+// =========================================================
+// THEME & PREFERENCES
+// =========================================================
+function applyTheme(theme) {
+  const next = theme === "dark" ? "dark" : "light";
+  state.theme = next;
+  document.documentElement.setAttribute("data-theme", next);
+  try {
+    localStorage.setItem(STORAGE_KEYS.THEME, next);
+  } catch {
+    // ignore
+  }
+  el.themeLightBtn.classList.toggle("active", next === "light");
+  el.themeDarkBtn.classList.toggle("active", next === "dark");
+}
 
 // =========================================================
 // HISTORY & UTILITY HELPERS
@@ -187,7 +215,7 @@ function saveHistoryForUser() {
   try {
     localStorage.setItem(getHistoryKey(), JSON.stringify(state.history.slice(0, 30)));
   } catch {
-    // Ignore storage quota limits
+    // Ignore storage limits
   }
 }
 
@@ -243,7 +271,7 @@ function friendlyFirebaseError(err) {
     case "auth/popup-blocked":
       return "Popup was blocked by your browser. Please allow popups for this site.";
     case "auth/unauthorized-domain":
-      return `Domain "${window.location.hostname}" is not authorized in Firebase Console → Authentication → Settings → Authorized domains. Try http://localhost:5500 or add this domain in Firebase.`;
+      return `Domain "${window.location.hostname}" is not authorized in Firebase Console → Authentication → Settings → Authorized domains.`;
     case "auth/operation-not-allowed":
       return "This sign-in provider is not enabled yet in Firebase Console → Authentication → Sign-in method.";
     case "auth/invalid-credential":
@@ -342,7 +370,7 @@ async function handleSignOut() {
   try {
     await signOut(auth);
   } catch {
-    // ignore sign out error
+    // ignore
   }
 }
 
@@ -468,12 +496,12 @@ function setSelectedFormat(rawFormat) {
 
 async function checkBackendHealth() {
   el.connectionStatus.className = "status-pill status-checking";
-  el.statusTitle.textContent = "Checking backend...";
-  el.statusDetail.textContent = state.backendUrl;
+  el.statusTitle.textContent = "Connecting...";
+  el.statusDetail.textContent = "Checking AI service";
   el.settingsHealthText.textContent = "Checking...";
 
   try {
-    const resp = await fetch(`${state.backendUrl}/health`, {
+    const resp = await fetch(`${BACKEND_URL}/health`, {
       method: "GET",
       headers: { Accept: "application/json" },
     });
@@ -487,29 +515,20 @@ async function checkBackendHealth() {
 
     if (health.agent_initialized && health.generated_dir_exists) {
       el.connectionStatus.className = "status-pill status-online";
-      el.statusTitle.textContent = "Backend Connected";
-      el.statusDetail.textContent = "Agent ready";
-      el.settingsHealthText.textContent = "Connected (Healthy)";
+      el.statusTitle.textContent = "Service Online";
+      el.statusDetail.textContent = "AI workspace ready";
+      el.settingsHealthText.textContent = "Online (Ready)";
     } else {
       el.connectionStatus.className = "status-pill status-degraded";
-      el.statusTitle.textContent = "Agent Not Ready";
-      el.statusDetail.textContent = health.agent_error || "Check OPENROUTER_API_KEY";
+      el.statusTitle.textContent = "Service Degraded";
+      el.statusDetail.textContent = "AI initializing";
       el.settingsHealthText.textContent = "Degraded";
     }
-
-    fetch(`${state.backendUrl}/api/info`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((info) => {
-        if (!info) return;
-        if (info.provider) el.settingsProviderText.textContent = info.provider;
-        if (info.model) el.settingsModelText.textContent = info.model;
-      })
-      .catch(() => {});
   } catch {
     el.connectionStatus.className = "status-pill status-offline";
-    el.statusTitle.textContent = "Backend Offline";
-    el.statusDetail.textContent = state.backendUrl;
-    el.settingsHealthText.textContent = `Offline (${state.backendUrl})`;
+    el.statusTitle.textContent = "Service Offline";
+    el.statusDetail.textContent = "Tap ↻ to retry";
+    el.settingsHealthText.textContent = "Temporarily unavailable";
   }
 }
 
@@ -518,7 +537,7 @@ async function downloadGeneratedFile(item, buttonEl, errorReporter) {
   if (item.download_url && /^https?:\/\//i.test(item.download_url)) {
     targetUrl = item.download_url;
   } else if (item.file_id) {
-    targetUrl = `${state.backendUrl}/download/${encodeURIComponent(item.file_id)}`;
+    targetUrl = `${BACKEND_URL}/download/${encodeURIComponent(item.file_id)}`;
   }
 
   if (!targetUrl) {
@@ -538,7 +557,7 @@ async function downloadGeneratedFile(item, buttonEl, errorReporter) {
         const errJson = await resp.json();
         if (errJson.detail) msg = errJson.detail;
       } catch {
-        // ignore parse error
+        // ignore
       }
       throw new Error(msg);
     }
@@ -553,7 +572,7 @@ async function downloadGeneratedFile(item, buttonEl, errorReporter) {
     a.remove();
     URL.revokeObjectURL(blobUrl);
   } catch (err) {
-    errorReporter(err.message || "Unable to download the file from backend.");
+    errorReporter(err.message || "Unable to download the file right now.");
   } finally {
     buttonEl.disabled = false;
     buttonEl.textContent = origText;
@@ -703,7 +722,7 @@ async function handleGenerateSubmit(event) {
   const stopTimer = showLoadingResult(selectedFormat);
 
   try {
-    const response = await fetch(`${state.backendUrl}/generate`, {
+    const response = await fetch(`${BACKEND_URL}/generate`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -729,7 +748,7 @@ async function handleGenerateSubmit(event) {
     }
 
     if (!payload || payload.status !== "success" || !payload.file_id || !payload.filename) {
-      throw new Error((payload && payload.message) || "Backend did not return a valid generated file.");
+      throw new Error((payload && payload.message) || "Server did not return a valid generated file.");
     }
 
     const resolvedFormat = (payload.format || extractFormatFromFilename(payload.filename)).toLowerCase();
@@ -755,7 +774,7 @@ async function handleGenerateSubmit(event) {
     stopTimer();
     const msg =
       err.name === "TypeError"
-        ? `Could not connect to backend at ${state.backendUrl}. Make sure FastAPI is running and CORS allows this origin.`
+        ? "Could not reach the CraftAI generation service. Please wait a few seconds (server may be waking up) and try again."
         : err.message || "Unexpected error while generating your document.";
     showErrorResult(msg);
   } finally {
@@ -970,7 +989,7 @@ async function handleTemplateFileSelected(file) {
     const formData = new FormData();
     formData.append("file", file);
 
-    const resp = await fetch(`${state.backendUrl}/api/template/analyze`, {
+    const resp = await fetch(`${BACKEND_URL}/api/template/analyze`, {
       method: "POST",
       body: formData,
     });
@@ -996,7 +1015,11 @@ async function handleTemplateFileSelected(file) {
     setTemplateProgress(false);
     el.tplPreviewCard.classList.add("hidden");
     el.tplGenerateBtn.disabled = true;
-    showTemplateError(err.message || "Failed to analyze the uploaded template.");
+    showTemplateError(
+      err.name === "TypeError"
+        ? "Could not reach the CraftAI service. Please wait a few seconds and try uploading again."
+        : err.message || "Failed to analyze the uploaded template."
+    );
   }
 }
 
@@ -1048,7 +1071,7 @@ async function handleTemplateGenerateSubmit(event) {
       }
     }, 900);
 
-    const resp = await fetch(`${state.backendUrl}/api/template/generate`, {
+    const resp = await fetch(`${BACKEND_URL}/api/template/generate`, {
       method: "POST",
       body: formData,
     });
@@ -1099,7 +1122,7 @@ async function handleTemplateGenerateSubmit(event) {
     setTemplateProgress(false);
     const msg =
       err.name === "TypeError"
-        ? `Could not connect to backend at ${state.backendUrl}. Make sure FastAPI is running.`
+        ? "Could not reach the CraftAI service. Please wait a few seconds and try again."
         : err.message || "Template modification failed.";
     showTemplateError(msg);
   } finally {
@@ -1128,6 +1151,7 @@ function bindEvents() {
   el.tabSignUp.addEventListener("click", () => setAuthMode("signup"));
   el.emailAuthForm.addEventListener("submit", handleEmailAuthSubmit);
   el.signOutBtn.addEventListener("click", handleSignOut);
+  el.settingsSignOutBtn.addEventListener("click", handleSignOut);
 
   el.navItems.forEach((btn) => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
@@ -1138,7 +1162,7 @@ function bindEvents() {
   el.mobileMenuBtn.addEventListener("click", openMobileSidebar);
   el.sidebarBackdrop.addEventListener("click", closeMobileSidebar);
 
-  // New Document listeners
+  // New Document
   el.formatCards.forEach((card) => {
     card.addEventListener("click", () => setSelectedFormat(card.dataset.format));
   });
@@ -1160,7 +1184,7 @@ function bindEvents() {
     }
   });
 
-  // Create from Template listeners
+  // Create from Template
   el.tplBrowseBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     el.tplFileInput.click();
@@ -1201,12 +1225,14 @@ function bindEvents() {
 
   el.tplGenerateForm.addEventListener("submit", handleTemplateGenerateSubmit);
 
-  // History & Settings
-  el.clearRecentBtn.addEventListener("click", () => {
+  // History & Filters
+  const clearAllHistory = () => {
     state.history = [];
     saveHistoryForUser();
     renderAllLists();
-  });
+  };
+  el.clearRecentBtn.addEventListener("click", clearAllHistory);
+  el.settingsClearHistoryBtn.addEventListener("click", clearAllHistory);
 
   el.filterPills.forEach((pill) => {
     pill.addEventListener("click", () => {
@@ -1216,18 +1242,24 @@ function bindEvents() {
     });
   });
 
-  el.refreshHealthBtn.addEventListener("click", checkBackendHealth);
-  el.saveSettingsBtn.addEventListener("click", () => {
-    const cleaned = el.backendUrlInput.value.trim().replace(/\/+$/, "");
-    if (!cleaned) return;
-    state.backendUrl = cleaned;
-    localStorage.setItem(STORAGE_KEYS.BACKEND_URL, cleaned);
-    checkBackendHealth();
+  // Settings: Theme & Default Format
+  el.themeLightBtn.addEventListener("click", () => applyTheme("light"));
+  el.themeDarkBtn.addEventListener("click", () => applyTheme("dark"));
+  el.defaultFormatSelect.addEventListener("change", (e) => {
+    const fmt = (e.target.value || "pptx").toLowerCase();
+    if (VALID_FORMATS.includes(fmt)) {
+      state.defaultFormat = fmt;
+      localStorage.setItem(STORAGE_KEYS.DEFAULT_FORMAT, fmt);
+      setSelectedFormat(fmt);
+    }
   });
+
+  el.refreshHealthBtn.addEventListener("click", checkBackendHealth);
 }
 
 function init() {
-  el.backendUrlInput.value = state.backendUrl;
+  applyTheme(state.theme);
+  el.defaultFormatSelect.value = state.defaultFormat;
   setSelectedFormat(state.selectedFormat);
   renderAllLists();
   bindEvents();

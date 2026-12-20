@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,7 +15,6 @@
       <div class="landing-nav-inner">
         <div class="brand-row">
           <div class="brand-icon-box" aria-hidden="true">
-            <!-- CraftAI Symbol: Document + Craft Spark -->
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2L14.8 7.6L21 8.5L16.5 12.9L17.6 19L12 16.1L6.4 19L7.5 12.9L3 8.5L9.2 7.6L12 2Z" />
             </svg>
@@ -61,8 +60,8 @@
           </div>
           <div class="stat-divider"></div>
           <div class="stat-item">
-            <strong>Firebase Auth</strong>
-            <span>Google &amp; Email Sign-In</span>
+            <strong>Template Editing</strong>
+            <span>Customize existing files</span>
           </div>
           <div class="stat-divider"></div>
           <div class="stat-item">
@@ -75,7 +74,7 @@
       <section id="features" class="landing-section">
         <div class="section-heading">
           <h2>What You Can Craft</h2>
-          <p>Select a format explicitly or let CraftAI automatically choose the best tool.</p>
+          <p>Select a format explicitly or upload an existing template to customize.</p>
         </div>
 
         <div class="landing-cards-grid">
@@ -135,7 +134,7 @@
       <section id="howItWorks" class="landing-section">
         <div class="section-heading">
           <h2>How CraftAI Works</h2>
-          <p>Sign in securely and start generating documents in seconds.</p>
+          <p>Sign in securely and start generating or editing documents in seconds.</p>
         </div>
 
         <div class="steps-grid">
@@ -146,13 +145,13 @@
           </div>
           <div class="step-card">
             <span class="step-num">02</span>
-            <h3>Describe Your Document</h3>
-            <p>Choose PowerPoint, PDF, Word, or Excel and type what you want CraftAI to create.</p>
+            <h3>Describe or Upload Template</h3>
+            <p>Create from scratch or upload your existing PPTX, PDF, DOCX, or XLSX file to modify.</p>
           </div>
           <div class="step-card">
             <span class="step-num">03</span>
             <h3>Download Real File</h3>
-            <p>CraftAI generates the structured file on the backend and gives you a direct download button.</p>
+            <p>CraftAI generates your verified document and gives you an instant download button.</p>
           </div>
         </div>
 
@@ -185,7 +184,6 @@
         </div>
       </div>
 
-      <!-- Google Login Button -->
       <button id="googleLoginBtn" class="btn-google" type="button">
         <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
@@ -258,21 +256,6 @@
           <span>New Document</span>
         </button>
 
-        <button class="nav-item" type="button" data-view="myDocuments">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-          </svg>
-          <span>My Documents</span>
-        </button>
-         <button class="nav-item active" type="button" data-view="newDocument">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="9" />
-            <line x1="12" y1="8" x2="12" y2="16" />
-            <line x1="8" y1="12" x2="16" y2="12" />
-          </svg>
-          <span>New Document</span>
-        </button>
-
         <button class="nav-item" type="button" data-view="createFromTemplate">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -284,6 +267,12 @@
         </button>
 
         <button class="nav-item" type="button" data-view="myDocuments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>My Documents</span>
+        </button>
+
         <button class="nav-item" type="button" data-view="recentFiles">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="9" />
@@ -299,10 +288,9 @@
           </svg>
           <span>Settings</span>
         </button>
-
       </nav>
 
-      <!-- Authenticated User + Backend Status Footer -->
+      <!-- Authenticated User + Clean Service Status Footer (No raw URL shown) -->
       <div class="sidebar-bottom-stack">
         <div class="user-profile-box">
           <div class="user-avatar-wrap">
@@ -326,11 +314,11 @@
           <div id="connectionStatus" class="status-pill status-checking">
             <span class="status-dot"></span>
             <div class="status-copy">
-              <strong id="statusTitle">Checking backend...</strong>
-              <small id="statusDetail">https://projectofgenreatpdf.onrender.com</small>
+              <strong id="statusTitle">Connecting...</strong>
+              <small id="statusDetail">Checking AI service</small>
             </div>
           </div>
-          <button id="refreshHealthBtn" class="icon-square-btn" type="button" title="Refresh backend status" aria-label="Refresh backend status">
+          <button id="refreshHealthBtn" class="icon-square-btn" type="button" title="Refresh status" aria-label="Refresh status">
             ↻
           </button>
         </div>
@@ -346,7 +334,6 @@
       </div>
 
       <!-- TAB 1: NEW DOCUMENT -->
-<!-- TAB 1: NEW DOCUMENT -->
       <section id="viewNewDocument" class="view-panel">
         <div class="dash-container">
           <header class="dash-header">
@@ -443,7 +430,7 @@
                   class="try-chip"
                   type="button"
                   data-format="pptx"
-                  data-prompt="Create a 10-slide deck about Machine Learning covering introduction, types, algorithms, applications, and conclusion."
+                  data-prompt="Create a 10-slide presentation about Machine Learning covering introduction, types, algorithms, applications, and conclusion."
                 >
                   Machine Learning deck
                 </button>
@@ -482,6 +469,7 @@
           </section>
         </div>
       </section>
+
       <!-- TAB 2: CREATE FROM TEMPLATE -->
       <section id="viewCreateFromTemplate" class="view-panel hidden">
         <div class="dash-container">
@@ -490,7 +478,6 @@
             <p>Upload your existing PPTX, PDF, DOCX, or XLSX file and customize it while preserving structure and formatting.</p>
           </header>
 
-          <!-- A. Upload Template -->
           <div class="tpl-card">
             <div class="tpl-card-head">
               <h2>1. Upload Template</h2>
@@ -516,7 +503,6 @@
               <button id="tplBrowseBtn" class="btn-outline-sm" type="button">Browse Files</button>
             </div>
 
-            <!-- Uploaded File Info & Progress -->
             <div id="tplUploadedBar" class="tpl-uploaded-bar hidden">
               <div class="tpl-file-left">
                 <span id="tplFileExtBadge" class="format-tag tag-pptx">PPTX</span>
@@ -542,7 +528,6 @@
             </div>
           </div>
 
-          <!-- B. Template Preview -->
           <div id="tplPreviewCard" class="tpl-card hidden">
             <div class="tpl-card-head">
               <h2>2. Template Preview</h2>
@@ -550,7 +535,6 @@
             </div>
 
             <div id="tplMetaGrid" class="tpl-meta-grid"></div>
-
             <div id="tplLimitationBanner" class="tpl-notice-banner hidden"></div>
 
             <div class="tpl-structure-wrap">
@@ -559,7 +543,6 @@
             </div>
           </div>
 
-          <!-- C. Describe Your Changes & D. Generate Updated Document -->
           <form id="tplGenerateForm" class="prompt-card">
             <div class="prompt-card-top">
               <div class="prompt-title-group">
@@ -598,11 +581,11 @@
             </div>
           </form>
 
-          <!-- Template Generation Result / Clarification / Error Area -->
           <div id="tplResultArea" class="result-area hidden" aria-live="polite"></div>
         </div>
       </section>
-      <!-- TAB 2: MY DOCUMENTS -->
+
+      <!-- TAB 3: MY DOCUMENTS -->
       <section id="viewMyDocuments" class="view-panel hidden">
         <div class="dash-container">
           <header class="dash-header">
@@ -622,7 +605,7 @@
         </div>
       </section>
 
-      <!-- TAB 3: RECENT FILES -->
+      <!-- TAB 4: RECENT FILES -->
       <section id="viewRecentFiles" class="view-panel hidden">
         <div class="dash-container">
           <header class="dash-header">
@@ -633,46 +616,100 @@
         </div>
       </section>
 
-      <!-- TAB 4: SETTINGS -->
+      <!-- TAB 5: SETTINGS (CLEAN USER PREFERENCES + THEME ONLY — NO RAW URL) -->
       <section id="viewSettings" class="view-panel hidden">
         <div class="dash-container">
           <header class="dash-header">
             <h1>Settings</h1>
-            <p>Manage backend connection, Firebase session, and AI model status.</p>
+            <p>Customize your CraftAI appearance, document preferences, and account.</p>
           </header>
 
-          <div class="settings-panel-card">
-            <div class="settings-field">
-              <label for="backendUrlInput">FastAPI Backend Base URL</label>
-              <div class="settings-row">
-                <input
-                  id="backendUrlInput"
-                  type="url"
-                  value="https://projectofgenreatpdf.onrender.com"
-                  placeholder="https://projectofgenreatpdf.onrender.com"
-                  spellcheck="false"
-                />
-                <button id="saveSettingsBtn" class="btn-primary-sm" type="button">Save &amp; Test</button>
+          <div class="settings-stack">
+            <!-- Appearance / Theme -->
+            <div class="settings-panel-card">
+              <div class="settings-card-head">
+                <h2>Appearance</h2>
+                <p>Choose your preferred CraftAI workspace theme.</p>
               </div>
-              <small>Default local server: http://127.0.0.1:8000</small>
+              <div class="theme-options" role="group" aria-label="Theme selection">
+                <button id="themeLightBtn" class="theme-option-btn active" type="button" data-theme="light">
+                  <span class="theme-swatch swatch-light"></span>
+                  <div>
+                    <strong>Light Mode</strong>
+                    <small>Clean bright SaaS workspace</small>
+                  </div>
+                </button>
+                <button id="themeDarkBtn" class="theme-option-btn" type="button" data-theme="dark">
+                  <span class="theme-swatch swatch-dark"></span>
+                  <div>
+                    <strong>Dark Mode</strong>
+                    <small>Low-glare navy workspace</small>
+                  </div>
+                </button>
+              </div>
             </div>
 
-            <div class="settings-info-grid">
-              <div class="info-box">
-                <span>Connection Status</span>
-                <strong id="settingsHealthText">Checking...</strong>
+            <!-- Document Preferences -->
+            <div class="settings-panel-card">
+              <div class="settings-card-head">
+                <h2>Document Preferences</h2>
+                <p>Set your default format and manage saved workspace history.</p>
               </div>
-              <div class="info-box">
-                <span>AI Provider</span>
-                <strong id="settingsProviderText">OpenRouter</strong>
+
+              <div class="settings-pref-row">
+                <div>
+                  <strong>Default Document Format</strong>
+                  <small>Automatically pre-selected when you open New Document</small>
+                </div>
+                <select id="defaultFormatSelect" class="format-select">
+                  <option value="pptx">PowerPoint (.pptx)</option>
+                  <option value="pdf">PDF Document (.pdf)</option>
+                  <option value="docx">Word Document (.docx)</option>
+                  <option value="xlsx">Excel Spreadsheet (.xlsx)</option>
+                </select>
               </div>
-              <div class="info-box">
-                <span>Default LLM Model</span>
-                <strong id="settingsModelText">deepseek/deepseek-chat</strong>
+
+              <div class="settings-pref-row">
+                <div>
+                  <strong>Document History</strong>
+                  <small>Remove saved recent files from this browser</small>
+                </div>
+                <button id="settingsClearHistoryBtn" class="btn-outline-sm btn-danger-xs" type="button">
+                  Clear History
+                </button>
               </div>
-              <div class="info-box">
-                <span>Signed-in Account</span>
-                <strong id="settingsAccountText">—</strong>
+            </div>
+
+            <!-- Account & Service Status -->
+            <div class="settings-panel-card">
+              <div class="settings-card-head">
+                <h2>Account &amp; Workspace Status</h2>
+                <p>Your active CraftAI profile and AI generation availability.</p>
+              </div>
+
+              <div class="settings-info-grid">
+                <div class="info-box">
+                  <span>Signed-in Account</span>
+                  <strong id="settingsAccountText">—</strong>
+                </div>
+                <div class="info-box">
+                  <span>AI Service Status</span>
+                  <strong id="settingsHealthText">Checking...</strong>
+                </div>
+                <div class="info-box">
+                  <span>AI Model</span>
+                  <strong id="settingsModelText">deepseek/deepseek-chat</strong>
+                </div>
+                <div class="info-box">
+                  <span>Supported Formats</span>
+                  <strong>PPTX, PDF, DOCX, XLSX</strong>
+                </div>
+              </div>
+
+              <div class="settings-actions-row">
+                <button id="settingsSignOutBtn" class="btn-outline-sm btn-danger-xs" type="button">
+                  Sign Out
+                </button>
               </div>
             </div>
           </div>
