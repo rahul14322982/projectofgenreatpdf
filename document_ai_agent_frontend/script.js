@@ -8,6 +8,18 @@ import {
   signOut,
   onAuthStateChanged,
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  doc,
+  query,
+  orderBy,
+  limit,
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 // =========================================================
 // FIREBASE CONFIGURATION (generatai)
@@ -24,11 +36,12 @@ const firebaseConfig = {
 
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
 // =========================================================
-// APP CONFIG & STATE (Connected to Render Backend)
+// APP CONFIG & STATE (Render Backend + Firestore)
 // =========================================================
 const BACKEND_URL = "https://projectofgenreatpdf.onrender.com";
 
@@ -38,7 +51,6 @@ const STORAGE_KEYS = {
   HISTORY_PREFIX: "craftai_history_",
 };
 
-// Remove any stale local backend URL from older builds
 try {
   localStorage.removeItem("craftai_backend_url");
   localStorage.removeItem("doc_ai_backend_url");
@@ -48,12 +60,37 @@ try {
 
 const VALID_FORMATS = ["pptx", "pdf", "docx", "xlsx"];
 const MAX_TEMPLATE_BYTES = 25 * 1024 * 1024;
+const MAX_FIRESTORE_FILE_BYTES = 600 * 1024; // Keeps base64 well below Firestore's 1 MiB limit
 
 const FORMAT_META = {
-  pptx: { label: "PPTX", badge: "PowerPoint (PPTX)", tagClass: "tag-pptx", iconClass: "fmt-pptx" },
-  pdf: { label: "PDF", badge: "PDF (PDF)", tagClass: "tag-pdf", iconClass: "fmt-pdf" },
-  docx: { label: "DOCX", badge: "Word (DOCX)", tagClass: "tag-docx", iconClass: "fmt-docx" },
-  xlsx: { label: "XLSX", badge: "Excel (XLSX)", tagClass: "tag-xlsx", iconClass: "fmt-xlsx" },
+  pptx: {
+    label: "PPTX",
+    badge: "PowerPoint (PPTX)",
+    tagClass: "tag-pptx",
+    iconClass: "fmt-pptx",
+    mime: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  },
+  pdf: {
+    label: "PDF",
+    badge: "PDF (PDF)",
+    tagClass: "tag-pdf",
+    iconClass: "fmt-pdf",
+    mime: "application/pdf",
+  },
+  docx: {
+    label: "DOCX",
+    badge: "Word (DOCX)",
+    tagClass: "tag-docx",
+    iconClass: "fmt-docx",
+    mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  },
+  xlsx: {
+    label: "XLSX",
+    badge: "Excel (XLSX)",
+    tagClass: "tag-xlsx",
+    iconClass: "fmt-xlsx",
+    mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  },
 };
 
 const savedDefaultFormat = (localStorage.getItem(STORAGE_KEYS.DEFAULT_FORMAT) || "pptx").toLowerCase();
@@ -166,7 +203,6 @@ const el = {
   statusDetail: document.getElementById("statusDetail"),
   refreshHealthBtn: document.getElementById("refreshHealthBtn"),
 
-  // Clean Settings elements (Theme + Preferences + Account)
   themeLightBtn: document.getElementById("themeLightBtn"),
   themeDarkBtn: document.getElementById("themeDarkBtn"),
   defaultFormatSelect: document.getElementById("defaultFormatSelect"),
@@ -178,7 +214,7 @@ const el = {
 };
 
 // =========================================================
-// THEME & PREFERENCES
+// THEME & UTILITY HELPERS
 // =========================================================
 function applyTheme(theme) {
   const next = theme === "dark" ? "dark" : "light";
@@ -191,32 +227,6 @@ function applyTheme(theme) {
   }
   el.themeLightBtn.classList.toggle("active", next === "light");
   el.themeDarkBtn.classList.toggle("active", next === "dark");
-}
-
-// =========================================================
-// HISTORY & UTILITY HELPERS
-// =========================================================
-function getHistoryKey() {
-  const uid = state.currentUser ? state.currentUser.uid : "guest";
-  return `${STORAGE_KEYS.HISTORY_PREFIX}${uid}`;
-}
-
-function loadHistoryForUser() {
-  try {
-    const raw = localStorage.getItem(getHistoryKey());
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveHistoryForUser() {
-  try {
-    localStorage.setItem(getHistoryKey(), JSON.stringify(state.history.slice(0, 30)));
-  } catch {
-    // Ignore storage limits
-  }
 }
 
 function escapeHtml(text) {
@@ -258,6 +268,183 @@ function extractApiErrorMessage(payload, statusCode) {
   }
   if (typeof payload.message === "string") return payload.message;
   return `Server returned status ${statusCode}.`;
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = String(reader.result || "");
+      const idx = result.indexOf(",");
+      resolve(idx >= 0 ? result.slice(idx + 1) : result);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+function base64ToBlob(base64, mimeType) {
+  const binary = atob(base64);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mimeType || "application/octet-stream" });
+}
+
+// =========================================================
+// LOCAL CACHE + CLOUD FIRESTORE PER-USER STORAGE
+// =========================================================
+function getLocalCacheKey() {
+  const uid = state.currentUser ? state.currentUser.uid : "guest";
+  return `${STORAGE_KEYS.HISTORY_PREFIX}${uid}`;
+}
+
+function saveLocalCache() {
+  try {
+    // Store metadata only in localStorage so quota isn't exceeded
+    const light = state.history.slice(0, 30).map(({ file_base64, ...meta }) => meta);
+    localStorage.setItem(getLocalCacheKey(), JSON.stringify(light));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+function loadLocalCache() {
+  try {
+    const raw = localStorage.getItem(getLocalCacheKey());
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function userDocsCollection(uid) {
+  return collection(db, "users", uid, "documents");
+}
+
+async function loadUserDocumentsFromFirestore(uid) {
+  try {
+    const q = query(userDocsCollection(uid), orderBy("created_at_ms", "desc"), limit(50));
+    const snapshot = await getDocs(q);
+    const docs = [];
+    snapshot.forEach((docSnap) => {
+      const data = docSnap.data();
+      docs.push({
+        firestoreId: docSnap.id,
+        ...data,
+      });
+    });
+
+    // Only apply if same user is still logged in
+    if (state.currentUser && state.currentUser.uid === uid) {
+      state.history = docs;
+      saveLocalCache();
+      renderAllLists();
+    }
+  } catch (err) {
+    console.warn("Firestore read fallback to local cache:", err?.code || err?.message);
+  }
+}
+
+async function saveDocumentToFirestore(item) {
+  const uid = state.currentUser?.uid;
+  if (!uid) return;
+
+  const payload = {
+    uid,
+    source: item.source || "scratch",
+    original_filename: item.original_filename || null,
+    prompt: item.prompt || "",
+    file_id: item.file_id || null,
+    filename: item.filename || "",
+    format: (item.format || "").toLowerCase(),
+    download_url: item.download_url || "",
+    message: item.message || "",
+    agent_output: item.agent_output || "",
+    created_at: item.created_at || new Date().toISOString(),
+    created_at_ms: Date.now(),
+  };
+
+  try {
+    const docRef = await addDoc(userDocsCollection(uid), payload);
+    item.firestoreId = docRef.id;
+
+    // Cache file bytes inside Firestore in background (if <= 600 KB) so downloads
+    // work across devices and even after Render free-tier restarts.
+    cacheFileBytesInFirestore(uid, docRef.id, item).catch(() => {});
+  } catch (err) {
+    console.warn("Could not save document metadata to Firestore:", err?.code || err?.message);
+  }
+}
+
+async function cacheFileBytesInFirestore(uid, firestoreId, item) {
+  const targetUrl = resolveBackendDownloadUrl(item);
+  if (!targetUrl) return;
+
+  const resp = await fetch(targetUrl, { method: "GET" });
+  if (!resp.ok) return;
+
+  const blob = await resp.blob();
+  if (!blob || blob.size <= 0 || blob.size > MAX_FIRESTORE_FILE_BYTES) {
+    return;
+  }
+
+  const base64 = await blobToBase64(blob);
+  const fmtKey = (item.format || "").toLowerCase();
+  const mime = blob.type || FORMAT_META[fmtKey]?.mime || "application/octet-stream";
+
+  item.file_base64 = base64;
+  item.mime_type = mime;
+
+  await updateDoc(doc(db, "users", uid, "documents", firestoreId), {
+    file_base64: base64,
+    mime_type: mime,
+    size_bytes: blob.size,
+  });
+}
+
+async function deleteDocumentFromFirestore(item) {
+  const uid = state.currentUser?.uid;
+  state.history = state.history.filter((entry) => entry !== item);
+  saveLocalCache();
+  renderAllLists();
+
+  if (uid && item.firestoreId) {
+    try {
+      await deleteDoc(doc(db, "users", uid, "documents", item.firestoreId));
+    } catch (err) {
+      console.warn("Failed to delete Firestore doc:", err?.code || err?.message);
+    }
+  }
+}
+
+async function clearAllUserDocuments() {
+  const uid = state.currentUser?.uid;
+  const itemsToDelete = [...state.history];
+  state.history = [];
+  saveLocalCache();
+  renderAllLists();
+
+  if (!uid) return;
+  try {
+    const snapshot = await getDocs(userDocsCollection(uid));
+    const deletions = [];
+    snapshot.forEach((docSnap) => {
+      deletions.push(deleteDoc(doc(db, "users", uid, "documents", docSnap.id)));
+    });
+    await Promise.all(deletions);
+  } catch (err) {
+    // Fallback delete known IDs
+    await Promise.all(
+      itemsToDelete
+        .filter((it) => it.firestoreId)
+        .map((it) => deleteDoc(doc(db, "users", uid, "documents", it.firestoreId)).catch(() => {}))
+    );
+    console.warn("Firestore clear error:", err?.code || err?.message);
+  }
 }
 
 // =========================================================
@@ -400,19 +587,25 @@ function updateUserUI(user) {
   }
 }
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
   state.currentUser = user;
   updateUserUI(user);
-  state.history = loadHistoryForUser();
-  renderAllLists();
 
   if (user) {
+    // Load local cache immediately, then sync authoritative per-user list from Firestore
+    state.history = loadLocalCache();
+    renderAllLists();
     closeAuthModal();
+
     if (state.pendingDashboardRedirect) {
       state.pendingDashboardRedirect = false;
       openDashboard();
     }
+
+    await loadUserDocumentsFromFirestore(user.uid);
   } else {
+    state.history = [];
+    renderAllLists();
     openLandingPage();
   }
 });
@@ -532,37 +725,48 @@ async function checkBackendHealth() {
   }
 }
 
-async function downloadGeneratedFile(item, buttonEl, errorReporter) {
-  let targetUrl = "";
+function resolveBackendDownloadUrl(item) {
   if (item.download_url && /^https?:\/\//i.test(item.download_url)) {
-    targetUrl = item.download_url;
-  } else if (item.file_id) {
-    targetUrl = `${BACKEND_URL}/download/${encodeURIComponent(item.file_id)}`;
+    return item.download_url;
   }
-
-  if (!targetUrl) {
-    errorReporter("Download link is not available for this file.");
-    return;
+  if (item.file_id) {
+    return `${BACKEND_URL}/download/${encodeURIComponent(item.file_id)}`;
   }
+  return "";
+}
 
+async function downloadGeneratedFile(item, buttonEl, errorReporter) {
   const origText = buttonEl.textContent;
   buttonEl.disabled = true;
   buttonEl.textContent = "Downloading...";
 
   try {
-    const resp = await fetch(targetUrl, { method: "GET" });
-    if (!resp.ok) {
-      let msg = `Download failed (HTTP ${resp.status}).`;
-      try {
-        const errJson = await resp.json();
-        if (errJson.detail) msg = errJson.detail;
-      } catch {
-        // ignore
+    let blob = null;
+
+    // 1. If saved in Firestore, decode directly (works even across sessions/Render restarts)
+    if (item.file_base64) {
+      const fmtKey = (item.format || "").toLowerCase();
+      blob = base64ToBlob(item.file_base64, item.mime_type || FORMAT_META[fmtKey]?.mime);
+    } else {
+      // 2. Otherwise fetch from backend endpoint
+      const targetUrl = resolveBackendDownloadUrl(item);
+      if (!targetUrl) {
+        throw new Error("Download link is not available for this file.");
       }
-      throw new Error(msg);
+      const resp = await fetch(targetUrl, { method: "GET" });
+      if (!resp.ok) {
+        let msg = `Download failed (HTTP ${resp.status}).`;
+        try {
+          const errJson = await resp.json();
+          if (errJson.detail) msg = errJson.detail;
+        } catch {
+          // ignore
+        }
+        throw new Error(msg);
+      }
+      blob = await resp.blob();
     }
 
-    const blob = await resp.blob();
     const blobUrl = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = blobUrl;
@@ -615,7 +819,7 @@ function showSuccessResult(item) {
           <p>${escapeHtml(item.agent_output || item.message)}</p>
           <div class="result-badges">
             <span class="format-tag ${meta.tagClass}">${escapeHtml(meta.label)}</span>
-            <span class="status-badge-ok">✓ Generated &amp; Verified</span>
+            <span class="status-badge-ok">✓ Saved to Your Account</span>
           </div>
         </div>
         <button id="latestDownloadBtn" class="btn-download" type="button">
@@ -658,11 +862,18 @@ function buildDocRowCard(item, compact = true) {
         </div>
       </div>
     </div>
-    <button class="btn-download-sm" type="button">⬇ Download</button>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+      <button class="btn-download-sm" type="button">⬇ Download</button>
+      <button class="btn-outline-xs btn-danger-xs" type="button" title="Delete from your account">✕</button>
+    </div>
   `;
 
   const dlBtn = card.querySelector(".btn-download-sm");
   dlBtn.addEventListener("click", () => downloadGeneratedFile(item, dlBtn, showErrorResult));
+
+  const delBtn = card.querySelector(".btn-danger-xs");
+  delBtn.addEventListener("click", () => deleteDocumentFromFirestore(item));
+
   return card;
 }
 
@@ -767,9 +978,12 @@ async function handleGenerateSubmit(event) {
 
     state.history.unshift(item);
     state.history = state.history.slice(0, 30);
-    saveHistoryForUser();
+    saveLocalCache();
     renderAllLists();
     showSuccessResult(item);
+
+    // Persist per-user record + small file bytes in Cloud Firestore
+    saveDocumentToFirestore(item);
   } catch (err) {
     stopTimer();
     const msg =
@@ -814,7 +1028,7 @@ function showTemplateClarification(question) {
   `;
 }
 
-function showTemplateSuccess(data) {
+function showTemplateSuccess(data, savedItem) {
   const fmtKey = (data.format || "").toLowerCase();
   const meta = FORMAT_META[fmtKey] || { label: (data.format || "FILE").toUpperCase(), tagClass: "tag-docx" };
 
@@ -835,7 +1049,7 @@ function showTemplateSuccess(data) {
           <p>Original template: <strong>${escapeHtml(data.original_filename)}</strong> · ${escapeHtml(data.message)}</p>
           <div class="result-badges">
             <span class="format-tag ${meta.tagClass}">${escapeHtml(meta.label)}</span>
-            <span class="status-badge-ok">✓ Updated Copy Ready</span>
+            <span class="status-badge-ok">✓ Saved to Your Account</span>
           </div>
           ${changesHtml ? `<ul class="tpl-changes-list">${changesHtml}</ul>` : ""}
           ${limitationHtml}
@@ -854,15 +1068,7 @@ function showTemplateSuccess(data) {
 
   const dlBtn = document.getElementById("tplDownloadUpdatedBtn");
   dlBtn.addEventListener("click", () => {
-    downloadGeneratedFile(
-      {
-        file_id: data.file_id,
-        filename: data.updated_filename,
-        download_url: data.download_url,
-      },
-      dlBtn,
-      showTemplateError
-    );
+    downloadGeneratedFile(savedItem, dlBtn, showTemplateError);
   });
 
   const anotherBtn = document.getElementById("tplAnotherVersionBtn");
@@ -1115,9 +1321,12 @@ async function handleTemplateGenerateSubmit(event) {
 
     state.history.unshift(historyEntry);
     state.history = state.history.slice(0, 30);
-    saveHistoryForUser();
+    saveLocalCache();
     renderAllLists();
-    showTemplateSuccess(payload);
+    showTemplateSuccess(payload, historyEntry);
+
+    // Persist per-user record + small file bytes in Cloud Firestore
+    saveDocumentToFirestore(historyEntry);
   } catch (err) {
     setTemplateProgress(false);
     const msg =
@@ -1225,14 +1434,9 @@ function bindEvents() {
 
   el.tplGenerateForm.addEventListener("submit", handleTemplateGenerateSubmit);
 
-  // History & Filters
-  const clearAllHistory = () => {
-    state.history = [];
-    saveHistoryForUser();
-    renderAllLists();
-  };
-  el.clearRecentBtn.addEventListener("click", clearAllHistory);
-  el.settingsClearHistoryBtn.addEventListener("click", clearAllHistory);
+  // History & Filters (clears both UI and Firestore for this user)
+  el.clearRecentBtn.addEventListener("click", clearAllUserDocuments);
+  el.settingsClearHistoryBtn.addEventListener("click", clearAllUserDocuments);
 
   el.filterPills.forEach((pill) => {
     pill.addEventListener("click", () => {
